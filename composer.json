@@ -1,0 +1,43 @@
+{
+    "name": "dlsamson/excel-grabber",
+    "type": "project",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "ExcelGrabber\\": "app/"
+        },
+        "files": [
+          "app/helpers.php"
+        ],
+        "classmap": [
+              "tests"
+          ]
+    },
+    "authors": [
+        {
+            "name": "DLSamson",
+            "email": "DLSamson@yandex.ru"
+        }
+    ],
+    "scripts": {
+        "analyze": "vendor/bin/phpstan analyse -c phpstan.neon",
+        "test": "vendor/bin/pest"
+    },
+    "require": {
+        "php-di/php-di": "^7.1",
+        "monolog/monolog": "^3.9",
+        "larapack/dd": "^1.1",
+        "symfony/console": "^7.4",
+        "phpoffice/phpspreadsheet": "^5.3",
+        "fenom/fenom": "^3.0"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "pestphp/pest": "^4.1"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}

@@ -1,0 +1,6 @@
+.idea/
+.vscode/
+
+vendor/
+public/output
+public/input
