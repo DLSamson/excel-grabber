@@ -8,6 +8,8 @@ use ExcelGrabber\Domains\ExcelGrabber\Actions\RenderCellsAsJsonAction;
 use ExcelGrabber\Domains\ExcelGrabber\Actions\ResolveTemplateFileNameForExcelFile;
 use ExcelGrabber\Domains\ExcelGrabber\Actions\SaveRenderToFileAction;
 use ExcelGrabber\RecursiveFileFinder;
+use Exception;
+use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;
@@ -35,38 +37,94 @@ class GrabExcelCommand extends Command
             ->addOption('render', '-r', InputOption::VALUE_OPTIONAL, 'Render to json, html, both', 'both');
     }
 
+    /**
+     * @throws Exception
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $inputFile = $input->getOption('file');
-        $filePath = INPUT_DIR."/$inputFile";
+        $fileOption = $input->getOption('file');
+        $filePath = $this->resolveRealPathForProcessing($fileOption);
 
-        $template = $input->getOption('template');
-        $render = $input->getOption('render');
+        $templateOption = $input->getOption('template');
 
-        $output->writeln($inputFile ? "Grabbing only $inputFile" : "Grabbing all files");
-        $files = $inputFile ? [$filePath] : RecursiveFileFinder::findPaths(INPUT_DIR);
+        $renderOption = $input->getOption('render');
+        $this->validateRenderOption($renderOption);
 
-        if(!$inputFile) {
+        $mode = $this->getWorkingMode($filePath);
+        match ($mode) {
+            'dir' => $output->writeln("Grabbing all files in $fileOption"),
+            'file' => $output->writeln("Grabbing file $fileOption"),
+        };
+        $files = $mode === 'file' ? [$filePath] : RecursiveFileFinder::findPaths($filePath);
+
+        if($mode === 'dir') {
+            // Also expects an array
             $output->writeln($files);
         }
 
         $progressBar = new ProgressBar($output);
         foreach($progressBar->iterate($files) as $file) {
+            $fileName = pathinfo($file, PATHINFO_FILENAME);
             $cells = $this->extractCellsFromFileAction->execute($file);
 
-            if(in_array($render, ['json', 'both'])) {
+            if(in_array($renderOption, ['json', 'both'])) {
                 $json = $this->renderCellsAsJsonAction->execute($cells);
                 $this->saveRenderToFileAction->execute($json, OUTPUT_DIR . '/json/' . $file . '.json');
             }
 
-            if(in_array($render, ['html', 'both'])) {
-                $templateName = $template ?: $this->resolveTemplateFileNameForExcelFile->execute($file);
+            if(in_array($renderOption, ['html', 'both'])) {
+                $templateName = $templateOption ?: $this->resolveTemplateFileNameForExcelFile->execute($file);
                 $html = $this->renderCellsAsHtmlAction->execute($cells, $templateName);
-                $file = $inputFile ?: pathinfo($file, PATHINFO_FILENAME);
+                $file = $fileName ?: pathinfo($file, PATHINFO_FILENAME);
                 $this->saveRenderToFileAction->execute($html, OUTPUT_DIR . '/html/' . $file . '.html');
             }
         }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * $fileName can be null, directory, file, fullpath
+     *
+     * @param string|null $fileName
+     * @return string
+     */
+    protected function resolveRealPathForProcessing(?string $fileName): string
+    {
+        if($fileName === null) {
+            return INPUT_DIR;
+        }
+        else if(is_dir($fileName)) {
+            return $fileName;
+        }
+        else if(is_file(INPUT_DIR."/$fileName")) {
+            return INPUT_DIR."/$fileName";
+        }
+        else if(is_file($fileName)) {
+            return $fileName;
+        }
+        else {
+            throw new RuntimeException("Could not determine the file path for $fileName");
+        }
+    }
+
+    /**
+     * @param string $filePath
+     * @return "dir" | "file"
+     * @throws Exception
+     */
+    public function getWorkingMode(string $filePath): string {
+        if(is_dir($filePath))
+            return 'dir';
+        else if(is_file($filePath))
+            return 'file';
+        else
+            throw new Exception("Couldn't resolve file or a directory for $filePath");
+    }
+
+    protected function validateRenderOption(string $render): void {
+        if(!in_array($render, ['json', 'html', 'both'])) {
+            throw new RuntimeException("Wrong render option, expected: json, html, both, got $render");
+        }
     }
 }
