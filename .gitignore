@@ -8,5 +8,5 @@ public/**/*.json
 public/**/*.xlsx
 public/**/*.xls
 public/**/*.csv
-public/**/*.xlm
+public/**/*.xml
 public/**/*.ods
