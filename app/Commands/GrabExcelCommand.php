@@ -73,7 +73,7 @@ class GrabExcelCommand extends Command
             }
 
             if(in_array($renderOption, ['html', 'both'])) {
-                $templateName = $templateOption ?: $this->resolveTemplateFileNameForExcelFile->execute($file);
+                $templateName = $this->resolveTemplateFileNameForExcelFile->execute($file, $templateOption);
                 $html = $this->renderCellsAsHtmlAction->execute($cells, $templateName);
                 $file = $fileName ?: pathinfo($file, PATHINFO_FILENAME);
                 $this->saveRenderToFileAction->execute($html, OUTPUT_DIR . '/html/' . $file . '.html');
