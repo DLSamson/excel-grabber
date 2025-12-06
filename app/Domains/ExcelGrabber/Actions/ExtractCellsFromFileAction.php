@@ -7,6 +7,10 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 class ExtractCellsFromFileAction
 {
+    /**
+     * @param string $filename
+     * @return array<int, array<int, string|null>>
+     */
     public function execute(string $filename): array
     {
         $reader = IOFactory::createReaderForFile($filename);
