@@ -2,3 +2,11 @@
 .vscode/
 
 vendor/
+
+public/**/*.html
+public/**/*.json
+public/**/*.xlsx
+public/**/*.xls
+public/**/*.csv
+public/**/*.xlm
+public/**/*.ods
