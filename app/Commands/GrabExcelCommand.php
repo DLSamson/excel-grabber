@@ -55,7 +55,7 @@ class GrabExcelCommand extends Command
             'dir' => $output->writeln("Grabbing all files in $fileOption"),
             'file' => $output->writeln("Grabbing file $fileOption"),
         };
-        $files = $mode === 'file' ? [$filePath] : RecursiveFileFinder::findPaths($filePath);
+        $files = $mode === 'file' ? [$filePath] : RecursiveFileFinder::findExcelFiles($filePath);
 
         if($mode === 'dir') {
             // Also expects an array

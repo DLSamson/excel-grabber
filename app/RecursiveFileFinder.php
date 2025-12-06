@@ -31,4 +31,12 @@ class RecursiveFileFinder {
 
         return array_map(fn(SplFileInfo $file) => $file->getPathname(), $iter);
     }
+
+    public static function findExcelFiles(string $directory): array {
+        $files = static::findPaths($directory);
+
+        return array_filter($files, fn($file) =>
+            is_file($file) && preg_match('/\.(xlsx|xls|csv|xml|ods)$/i', $file)
+        );
+    }
 }
