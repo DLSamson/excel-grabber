@@ -11,7 +11,7 @@
 |
 */
 
-pest()->extend(Tests\TestCase::class)->in('Feature');
+pest()->extend(Tests\TestCase::class)->in('Feature', 'Unit');
 
 /*
 |--------------------------------------------------------------------------
@@ -39,7 +39,25 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function fixtures_path(string $path = ''): string
 {
-    // ..
+    return __DIR__ . '/fixtures' . ($path ? "/$path" : '');
 }
+
+function temp_path(string $path = ''): string
+{
+    $tempDir = __DIR__ . '/temp';
+    if (!is_dir($tempDir)) {
+        mkdir($tempDir, 0777, true);
+    }
+    return $tempDir . ($path ? "/$path" : '');
+}
+
+// Cleanup после каждого теста
+afterEach(function () {
+    $tempDir = __DIR__ . '/temp';
+    if (is_dir($tempDir)) {
+        array_map('unlink', glob("$tempDir/*.*"));
+        array_map('rmdir', glob("$tempDir/*", GLOB_ONLYDIR));
+    }
+});
